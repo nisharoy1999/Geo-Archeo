@@ -19,8 +19,8 @@
 
 import yaml
 
-with open("configs/config.yaml") as f:
-    cfg = yaml.safe_load(f)
+from utils.config import load_config
+cfg = load_config()
 
 
 class ScallopReasoner:
@@ -34,59 +34,30 @@ class ScallopReasoner:
         self.neural_thresh  = sym['neural_threshold']    # 0.65
         self.confirm_thresh = sym['confirmed_threshold'] # 0.75
 
-    def check_rules(self, water_dist_m,
-                    elevation_m, slope_deg):
-        """
-        INPUTS (from OpenTopography / GIS water layer):
-            water_dist_m: metres to nearest water source
-            elevation_m:  metres above sea level
-            slope_deg:    terrain steepness 0=flat 90=cliff
-
-        OUTPUT:
-            rules:    {"near_water": bool,
-                       "elevation_ok": bool,
-                       "slope_ok": bool}
-            all_pass: True only if ALL rules pass
-        """
+    def check_rules(self, water_dist_m, elevation_m, slope_deg, water_unknown=False):
         rules = {
-            'near_water':   water_dist_m < self.water_max,
-            'elevation_ok': (self.elev_min
-                             <= elevation_m
-                             <= self.elev_max),
-            'slope_ok':     slope_deg < self.slope_max
+            'near_water': True if water_unknown else water_dist_m < self.water_max,
+            'elevation_ok': (self.elev_min <= elevation_m <= self.elev_max),
+            'slope_ok': slope_deg < self.slope_max
         }
         all_pass = all(rules.values())
         return rules, all_pass
 
-    def decide(self, neural_score,
-               water_dist_m, elevation_m, slope_deg):
-        """
-        INPUT:
-            neural_score:  cosine similarity from PrototypeMatcher
-            spatial inputs: from DEM / GIS data
-
-        OUTPUT:
-            decision: "CONFIRMED", "CANDIDATE", "REJECTED"
-            rules:    individual pass/fail per rule
-            reason:   human-readable explanation
-        """
+    def decide(self, neural_score, water_dist_m, elevation_m, slope_deg, water_unknown=False):
         rules, all_pass = self.check_rules(
-            water_dist_m, elevation_m, slope_deg
+            water_dist_m, elevation_m, slope_deg, water_unknown
         )
-
         parts = [
-            f"{name}: {'PASS' if passed else 'FAIL'}"
+            f"{name}: {'PASS' if passed else 'FAIL'}" + (
+                " (unknown-treated-as-pass)" if name == "near_water" and water_unknown else "")
             for name, passed in rules.items()
         ]
         reason = " | ".join(parts)
 
         if not all_pass:
             return "REJECTED", rules, reason
-
         if neural_score >= self.confirm_thresh:
             return "CONFIRMED", rules, reason
-
         if neural_score >= self.neural_thresh:
             return "CANDIDATE", rules, reason
-
         return "REJECTED", rules, reason

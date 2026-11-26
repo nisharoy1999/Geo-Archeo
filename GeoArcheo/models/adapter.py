@@ -17,8 +17,8 @@ from peft import get_peft_model, LoraConfig
 from models.foundation import PrithviBackbone
 import yaml
 
-with open("configs/config.yaml") as f:
-    cfg = yaml.safe_load(f)
+from utils.config import load_config
+cfg = load_config()
 
 
 class LoRAAdapter(nn.Module):
@@ -68,13 +68,26 @@ class LoRAAdapter(nn.Module):
     def forward(self, images):
         """
         INPUT:  (batch_size, 6, 224, 224)
-        OUTPUT: (batch_size, 768)
+        OUTPUT: (batch_size, 1024)
 
-        W_Q output + (A x B correction) = final Query
-        W_V output + (A x B correction) = final Value
+        Pooling (configs/config.yaml -> model.pooling):
+          "center": average of the central k x k patch tokens (the site
+                    sits at the centre of each patch); default
+          "mean":   average of all patch tokens
+          "cls":    the summary (CLS) token, which proved nearly identical
+                    across sites (cosine similarity 0.996)
         """
-        outputs = self.model(pixel_values=images)
-        return outputs.last_hidden_state[:, 0, :]
+        tokens = self.model(images)[-1]  # (B, 1 + 196, 1024)
+        pool = cfg['model'].get('pooling', 'center')
+        if pool == 'cls':
+            return tokens[:, 0, :]
+        if pool == 'mean':
+            return tokens[:, 1:, :].mean(dim=1)
+        k = cfg['model'].get('center_tokens', 2)
+        grid = int(round((tokens.shape[1] - 1) ** 0.5))
+        lo = grid // 2 - k // 2
+        idx = [1 + r * grid + c for r in range(lo, lo + k) for c in range(lo, lo + k)]
+        return tokens[:, idx, :].mean(dim=1)
 
     def save_lora(self, path):
         """Save only LoRA weights (~12MB not full 400MB)"""

@@ -2,7 +2,7 @@
 
 Detecting archaeological sites from Sentinel-2 imagery and bare-earth elevation, tested the hard way: whole regions held out from training.
 
-**Paper:** [`docs/ArcheoZS_Research_Paper.pdf`](docs/ArcheoZS_Research_Paper.pdf) — *Evaluating Geographic Generalization in Archaeological Site Detection: A Comparative Study of Foundation Models, Satellite Imagery and Bare-Earth Elevation* (Nisha Roy, draft).
+**Paper:** [`docs/ArcheoZS_Research_Paper.pdf`](docs/ArcheoZS_Research_Paper.pdf) — *Evaluating Geographic Generalization in Archaeological Site Detection: Foundation Models, Satellite Imagery and Bare-Earth Elevation* (Nisha Roy, draft).
 
 ## What this project found
 
