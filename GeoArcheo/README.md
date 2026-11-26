@@ -12,9 +12,9 @@ Detecting archaeological sites from Sentinel-2 imagery and bare-earth elevation,
 |---|---|
 | Colour of the ground alone | about 0.60 (random forest, 1 date); 0.63 with 4 seasons |
 | Frozen or LoRA-tuned Prithvi-EO-2.0 foundation model | 0.58–0.62, no better than a random forest |
-| Four seasons instead of one date | +0.03 to +0.04, likely but not confirmed after correction |
+| Four seasons instead of one date | +0.03 to +0.04, a consistent trend that is statistically inconclusive under region-aware resampling |
 | **Bare-earth elevation (FABDEM)** | **0.68 alone; 0.69 [0.65–0.73] with one date of imagery** |
-| Survey triage at 90% of sites kept | skips about 35% of the sampled background patches (chance: 10%) |
+| Survey triage at 90% of sites kept | about 35.2% of sampled background patches deprioritized while retaining about 90% of known sites (chance: 10%; sampled patches, not area-wide coverage) |
 
 The same elevation model scores an overall AUC of 0.78 when regions are mixed between training and test, against 0.66 when regions are held out. Easy test setups overstate how well these methods generalise.
 
