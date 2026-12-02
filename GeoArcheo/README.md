@@ -14,7 +14,7 @@ Detecting archaeological sites from Sentinel-2 imagery and bare-earth elevation,
 | Frozen or LoRA-tuned Prithvi-EO-2.0 foundation model | 0.58–0.62, no better than a random forest |
 | Four seasons instead of one date | +0.03 to +0.04, a consistent trend that is statistically inconclusive under region-aware resampling |
 | **Bare-earth elevation (FABDEM)** | **0.68 alone; 0.69 [0.65–0.73] with one date of imagery** |
-| Survey triage at 90% of sites kept | about 35.2% of sampled background patches deprioritized while retaining about 90% of known sites (chance: 10%; sampled patches, not area-wide coverage) |
+| Survey triage at 90% of sites kept | about 32% of sampled background patches deprioritized while retaining about 93% of known sites; 90% was targeted, thresholds chosen by nested geographical cross-validation (chance: 10%; sampled patches, not area-wide coverage) |
 
 The same elevation model scores an overall AUC of 0.78 when regions are mixed between training and test, against 0.66 when regions are held out. Easy test setups overstate how well these methods generalise.
 
@@ -33,7 +33,9 @@ pipeline/detect_seasons.py    1-date vs 4-season, random forest vs Prithvi
 pipeline/detect_dem.py        elevation experiments, yes/no calibration
 combine_seeds.py           pool the five background draws, paired tests
 cluster_boot.py            region-level and two-stage bootstrap
-analyze_triage.py          conformal survey triage
+analyze_triage.py          conformal survey triage (non-nested, kept for comparison)
+pipeline/detect_nested.py  nested geographical CV: thresholds chosen without the test region
+analyze_nested.py          nested yes/no accuracy and survey triage (the reported numbers)
 docker/                    container recipes
 docs/                      the paper
 ```
@@ -50,6 +52,8 @@ python build_season_patches.py
 python pipeline/detect_seasons.py
 python pipeline/detect_dem.py --extra-tag _fabdem
 python combine_seeds.py && python analyze_triage.py --pred outputs/detect_predictions_dem_fabdem.csv
+python -m pipeline.detect_nested --extra-tag _fabdem   # nested thresholds; re-run until exit code 0
+python analyze_nested.py --extra-tag _fabdem
 ```
 
 A GPU is needed for the Prithvi runs (developed on an A10G); the random-forest experiments run on a CPU.

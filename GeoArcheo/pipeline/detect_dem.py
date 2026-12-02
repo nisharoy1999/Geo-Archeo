@@ -20,6 +20,9 @@
 #          raw score, threshold 0.5
 #          raw score, threshold chosen on the other folds
 #          tile-normalized score, threshold chosen on the other folds
+#      NOTE: those thresholds use the other folds' out-of-fold predictions, made by models
+#      that were trained on data including the test fold (indirect leakage). The reported
+#      numbers use the NESTED version: pipeline/detect_nested.py + analyze_nested.py.
 #
 #   All five background draws are pooled (each site vs 15 backgrounds), and
 #   the comparisons are Holm-corrected, exactly like combine_seeds.py.
@@ -252,7 +255,7 @@ def main():
                              value=round(float(np.nanmean(v)), 4), lo=round(float(np.nanmin(v)), 4),
                              hi=round(float(np.nanmax(v)), 4)))
         print(f"  {NAMES[m]:<38}{cols[0]:>18}{cols[1]:>18}{cols[2]:>20}")
-    print("  Thresholds are chosen on the other folds only; reference patches are random, unlabeled")
+    print("  (Non-nested; see detect_nested.py.) Thresholds are chosen on the other folds only; reference patches are random, unlabeled")
     print("  ground from the same image, as would be available in real use.")
 
     keys = sorted({k for r in rows for k in r}, key=lambda k: ["row", "value", "lo", "hi"].index(k)

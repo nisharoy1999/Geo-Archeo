@@ -7,7 +7,9 @@
 #
 # HOW:
 #   For every held-out fold, the score threshold is calibrated ONLY on the
-#   other folds' sites (split-conformal lower quantile):
+#   other folds' sites (split-conformal lower quantile). NOTE: this is the NON-nested
+#   version; the reported numbers use analyze_nested.py (inner CV, no test-fold influence).
+#   Calibration on the other folds' sites:
 #       t = the ceil-floor alpha*(n+1)-th smallest calibration site score
 #   Patches scoring below t are "skipped". We then measure on the held-out
 #   fold, which the threshold never saw:
