@@ -35,6 +35,7 @@ combine_seeds.py           pool the five background draws, paired tests
 cluster_boot.py            region-level and two-stage bootstrap
 analyze_triage.py          conformal survey triage (non-nested, kept for comparison)
 pipeline/detect_nested.py  nested geographical CV: thresholds chosen without the test region
+pipeline/region_sensitivity.py  main detection re-run with regions built at 50-500 km (Appendix C)
 analyze_nested.py          nested yes/no accuracy and survey triage (the reported numbers)
 docker/                    container recipes
 docs/                      the paper
@@ -53,6 +54,8 @@ python pipeline/detect_seasons.py
 python pipeline/detect_dem.py --extra-tag _fabdem
 python combine_seeds.py && python analyze_triage.py --pred outputs/detect_predictions_dem_fabdem.csv
 python -m pipeline.detect_nested --extra-tag _fabdem   # nested thresholds; re-run until exit code 0
+python -m pipeline.region_sensitivity --km 50,100,150,200,250,300,400,500   # re-run until exit code 0
+python -m pipeline.region_sensitivity --km 50,100,150,200,250,300,400,500 --report
 python analyze_nested.py --extra-tag _fabdem
 ```
 
