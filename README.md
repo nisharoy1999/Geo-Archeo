@@ -14,6 +14,7 @@ Can free satellite data find archaeological sites in regions a model has never s
 | Prithvi-EO-2.0 foundation model, frozen or LoRA-tuned | 0.58–0.62, no better than a random forest |
 | Four seasons instead of one date | +0.03 to +0.04, not confirmed after correction |
 | **Bare-earth elevation (FABDEM)** | **0.68 alone; 0.69 [0.65–0.73] with one date of imagery** |
+| Against natural mound-like terrain from the same images (relief-matched, Table 13) | the elevation advantage disappears: 0.39–0.58 for elevation alone and 0.47–0.58 with one date of imagery (against 0.68–0.69 on ordinary ground); colour with four seasons keeps about 0.60. Elevation detects raised ground, not archaeology |
 
 Follow-up tests kept the elevation gain with backgrounds 5–10 km from known sites and with backgrounds matched to each site's terrain roughness and slope (+0.07 to +0.10), although matching lowered the elevation-only score by 0.03–0.05. The same model scores 0.78 overall when regions are mixed between training and test, against 0.66 with regions held out, so easy test setups overstate performance.
 

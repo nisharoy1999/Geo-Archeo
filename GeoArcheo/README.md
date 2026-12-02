@@ -14,6 +14,7 @@ Detecting archaeological sites from Sentinel-2 imagery and bare-earth elevation,
 | Frozen or LoRA-tuned Prithvi-EO-2.0 foundation model | 0.58–0.62, no better than a random forest |
 | Four seasons instead of one date | +0.03 to +0.04, a consistent trend that is statistically inconclusive under region-aware resampling |
 | **Bare-earth elevation (FABDEM)** | **0.68 alone; 0.69 [0.65–0.73] with one date of imagery** |
+| Against natural mound-like terrain from the same images (relief-matched, Table 13) | the elevation advantage disappears: 0.39–0.58 for elevation alone and 0.47–0.58 with one date of imagery (against 0.68–0.69 on ordinary ground); colour with four seasons keeps about 0.60. Elevation detects raised ground, not archaeology |
 | Survey triage at 90% of sites kept | about 32% of sampled background patches deprioritized while retaining about 93% of known sites; 90% was targeted, thresholds chosen by nested geographical cross-validation (chance: 10%; sampled patches, not area-wide coverage) |
 
 The same elevation model scores an overall AUC of 0.78 when regions are mixed between training and test, against 0.66 when regions are held out. Easy test setups overstate how well these methods generalise.
@@ -36,6 +37,8 @@ cluster_boot.py            region-level and two-stage bootstrap
 analyze_triage.py          conformal survey triage (non-nested, kept for comparison)
 pipeline/detect_nested.py  nested geographical CV: thresholds chosen without the test region
 pipeline/region_sensitivity.py  main detection re-run with regions built at 50-500 km (Appendix C)
+build_hard_negatives.py    natural mound-like negatives matched to each site's relief (+ _jitter, _prominent variants)
+eval_hard_negatives.py     sites vs natural relief: main models and hard-negative training (Table 13)
 analyze_nested.py          nested yes/no accuracy and survey triage (the reported numbers)
 docker/                    container recipes
 docs/                      the paper
