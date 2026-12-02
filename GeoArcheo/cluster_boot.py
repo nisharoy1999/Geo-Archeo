@@ -45,7 +45,10 @@ for nm,col in [('Random forest, 1 date',('E','rf_1date')),('Random forest, 4 sea
     T=E if col[0]=='E' else Q
     v=T.loc[ids,col[1]].values; s=summarize(v); levels[nm]=dict(mean=v.mean(),**{k:[s[k][0],s[k][1]] for k in s})
 # comparisons
-fam1=[('Prithvi: 4 seasons minus 1 date',Q.prithvi_4season-Q.prithvi_1date),('Random forest: 4 seasons minus 1 date',Q.rf_4season-Q.rf_1date),('4 seasons: Prithvi minus random forest',Q.prithvi_4season-Q.rf_4season),('4 seasons, per season: Prithvi minus random forest',Q.prithvi_4season_per-Q.rf_4season)]
+# Random-forest scores always come from the elevation run (E), the run behind Table 4, so every
+# random-forest number in the paper uses one feature extraction (with the missing-data flag column).
+# Prithvi scores exist only in the seasons run (Q); the samples, backgrounds and folds are identical.
+fam1=[('Prithvi: 4 seasons minus 1 date',Q.prithvi_4season-Q.prithvi_1date),('Random forest: 4 seasons minus 1 date',E.rf_4season-E.rf_1date),('4 seasons: Prithvi minus random forest',Q.prithvi_4season-E.rf_4season),('4 seasons, per season: Prithvi minus random forest',Q.prithvi_4season_per-E.rf_4season)]
 fam2=[('1 date: + elevation minus without',E.rf_1date_dem-E.rf_1date),('4 seasons: + elevation minus without',E.rf_4season_dem-E.rf_4season),('Elevation only minus chance (0.50)',E.dem_only-0.5)]
 comp=[]
 for fam in (fam1,fam2):
@@ -60,6 +63,7 @@ C=pd.DataFrame(comp); C.to_csv(S+'cluster_comparisons.csv',index=False)
 json.dump(levels,open(S+'cluster_levels.json','w'),indent=1)
 pd.set_option('display.width',200)
 print(C.round(3).to_string())
+print('UNROUNDED rf_1date_dem mean', repr(E.loc[ids,'rf_1date_dem'].mean()), 'dem_only', repr(E.loc[ids,'dem_only'].mean()), 'rf_1date', repr(E.loc[ids,'rf_1date'].mean()), 'rf_4season', repr(E.loc[ids,'rf_4season'].mean()))
 for k,v in levels.items(): print(k,round(v['mean'],3),{m:[round(x,3) for x in v[m]] for m in ['site','cluster','two-stage']})
 # leave-one-region-out for elevation gain
 v=(E.rf_1date_dem-E.rf_1date).loc[ids].values; Rv=R.loc[ids].values
